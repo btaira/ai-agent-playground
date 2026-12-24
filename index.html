@@ -324,7 +324,7 @@ footer p{color:#9aa6e2;max-width:44em}
           <div class="stat"><div class="v" id="tokRatio">–</div><div class="k">CHARS / TOKEN</div></div>
           <div class="stat"><div class="v" id="tokCtx">–</div><div class="k">OF 128K CONTEXT</div></div>
         </div>
-        <p class="note">Notice how <b>common words stay whole</b> while rare ones shatter into pieces — and how a leading space usually rides along with its word. That quirk is why counting letters is an agent's natural enemy.</p>
+        <p class="note">Notice how <b>common words stay whole</b> while rare ones shatter into pieces — and how a leading space usually rides along with its word. That quirk is why counting letters is an agent's natural enemy. (Emoji stay whole on this trampoline; real tokenizers often split one into several byte tokens.)</p>
       </div>
       <div>
         <span class="lab">Token stream</span>
@@ -614,8 +614,12 @@ $("marquee").innerHTML=half+half;
 
 /* ---------- 01 Tokenizer ---------- */
 var tokInput=$("tokInput"),tokOut=$("tokOut");
+/* User-visible characters, so an emoji counts as one, not as its UTF-16 units */
+var segmenter=window.Intl&&Intl.Segmenter?new Intl.Segmenter("en",{granularity:"grapheme"}):null;
+function charCount(s){return segmenter?Array.from(segmenter.segment(s)).length:Array.from(s).length}
 function tokenize(text){
-  var raw=text.match(/ ?[A-Za-z]+| ?[0-9]+|[^\sA-Za-z0-9]|\s+/g)||[];
+  /* Flags and emoji (with skin tones and joined sequences) stay whole; the u flag keeps surrogate pairs together */
+  var raw=text.match(/ ?[A-Za-z]+| ?[0-9]+|\p{RI}\p{RI}|\p{Extended_Pictographic}[\p{EMod}\uFE0F]*(?:\u200D\p{Extended_Pictographic}[\p{EMod}\uFE0F]*)*|[^\sA-Za-z0-9]\p{M}*|\s+/gu)||[];
   var out=[];
   raw.forEach(function(chunk){
     if(/^\s+$/.test(chunk)){out.push(chunk);return}
@@ -635,7 +639,7 @@ function tokenize(text){
   return out;
 }
 function renderTokens(){
-  var text=tokInput.value,toks=tokenize(text);
+  var text=tokInput.value,toks=tokenize(text),chars=charCount(text);
   tokOut.innerHTML="";
   toks.forEach(function(t,i){
     var b=document.createElement("button");
@@ -646,15 +650,15 @@ function renderTokens(){
       var prev=tokOut.querySelector(".sel");if(prev)prev.classList.remove("sel");
       b.classList.add("sel");spend(1);
       $("tokDetail").innerHTML="token <b>"+escapeHtml(JSON.stringify(t))+"</b> · id <b>"+
-        (hash(t)%90000+1000)+"</b> · position <b>"+i+"</b> · "+t.length+" char"+(t.length===1?"":"s")+
+        (hash(t)%90000+1000)+"</b> · position <b>"+i+"</b> · "+charCount(t)+" char"+(charCount(t)===1?"":"s")+
         (t.charAt(0)===" "?" · carries its leading space":"");
     });
     tokOut.appendChild(b);
   });
   if(!toks.length)tokOut.innerHTML='<span class="mono" style="color:var(--muted)">// empty context. peaceful, isn\'t it?</span>';
   $("tokCount").textContent=toks.length;
-  $("tokChars").textContent=text.length;
-  $("tokRatio").textContent=toks.length?(text.length/toks.length).toFixed(1):"–";
+  $("tokChars").textContent=chars;
+  $("tokRatio").textContent=toks.length?(chars/toks.length).toFixed(1):"–";
   $("tokCtx").textContent=(toks.length/1280).toFixed(2)+"%";
 }
 function escapeHtml(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}
@@ -1066,12 +1070,18 @@ $("compressBtn").addEventListener("click",function(){
   var out=$("compressOut");
   if(!text){out.textContent="// nothing to compress. an empty context. bliss.";return}
   var wordsIn=text.split(/\s+/).length;
-  var first=text.split(/[.!?]/)[0].trim();
-  if(first.length>110)first=first.slice(0,110).trim()+"…";
-  var kept=Math.max(9,Math.round(wordsIn*0.14));
+  /* Summary = opening words of the first sentence, at most half the input and never over 12 words */
+  var words=(text.split(/[.!?](?=\s|$)/)[0].trim()||text).split(/\s+/);
+  var limit=Math.min(12,Math.ceil(wordsIn/2));
+  var kept=Math.min(words.length,limit);
+  var summary=words.slice(0,kept).join(" "),letters=Array.from(summary);
+  var cut=words.length>kept;
+  if(letters.length>110){summary=letters.slice(0,110).join("").trim();kept=summary.split(/\s+/).length;cut=true}
+  summary=cut?summary.replace(/[,;:]$/,"")+"…":summary+".";
   var pct=Math.round((1-kept/wordsIn)*100);
-  out.innerHTML="<b>compressed ✓</b> "+wordsIn+" words → "+kept+" words ("+pct+"% lighter)\n\n"+
-    "summary: "+escapeHtml(first)+".\n"+
+  out.innerHTML="<b>compressed ✓</b> "+wordsIn+" word"+(wordsIn===1?"":"s")+" → "+kept+" word"+(kept===1?"":"s")+
+    " ("+(pct>0?pct+"% lighter":"already compact")+")\n\n"+
+    "summary: "+escapeHtml(summary)+"\n"+
     "discarded: urgency, repetition, one (1) “quick question.”\n"+
     "retained: everything that actually mattered, plus your dignity.";
   spend(4);
