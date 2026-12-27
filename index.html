@@ -14,20 +14,21 @@ try { const t = localStorage.getItem('bt-theme'); if (t === 'light' || t === 'da
 <style>
 :root{
   --bg:#e9edff; --bg2:#dde5ff; --card:#ffffff; --card2:#f2f4ff; --ink:#151936; --muted:#525a85;
-  --line:#c7cffb; --mint:#0a9d78; --mint-bg:#d7f6ec; --coral:#e8503a; --coral-bg:#ffe2dc;
-  --amber:#b97a06; --amber-bg:#ffefc7; --violet:#6d4bd8; --violet-bg:#e7dfff; --navy:#10163d;
+  --line:#c7cffb; --mint:#067a5d; --mint-bg:#d7f6ec; --coral:#b8341f; --coral-bg:#ffe2dc;
+  --amber:#8a5a00; --amber-bg:#ffefc7; --violet:#6243cf; --violet-bg:#e7dfff; --navy:#10163d;
+  --on-accent:#fff; --on-mint:#fff; /* text on accent fills: white on the deep light-theme fills */
   --shadow:0 18px 44px rgba(21,25,80,.14); --radius:22px;
 }
 @media (prefers-color-scheme:dark){
   :root:not([data-theme="light"]){--bg:#090d29; --bg2:#0d1236; --card:#141a45; --card2:#1a2154; --ink:#f0f1ff; --muted:#a9b0dd;
     --line:#2b3474; --mint:#3fe0b6; --mint-bg:#0e3d36; --coral:#ff7a63; --coral-bg:#4a211c;
-    --amber:#ffc44d; --amber-bg:#45350e; --violet:#b79cff; --violet-bg:#2e2266; --navy:#070a22;
+    --amber:#ffc44d; --amber-bg:#45350e; --violet:#b79cff; --violet-bg:#2e2266; --navy:#070a22; --on-accent:#150c33; --on-mint:#06231b;
     --shadow:0 18px 44px rgba(0,0,0,.4);}
 }
 /* Same rules when Dark is chosen */
 :root[data-theme="dark"]{--bg:#090d29; --bg2:#0d1236; --card:#141a45; --card2:#1a2154; --ink:#f0f1ff; --muted:#a9b0dd;
     --line:#2b3474; --mint:#3fe0b6; --mint-bg:#0e3d36; --coral:#ff7a63; --coral-bg:#4a211c;
-    --amber:#ffc44d; --amber-bg:#45350e; --violet:#b79cff; --violet-bg:#2e2266; --navy:#070a22;
+    --amber:#ffc44d; --amber-bg:#45350e; --violet:#b79cff; --violet-bg:#2e2266; --navy:#070a22; --on-accent:#150c33; --on-mint:#06231b;
     --shadow:0 18px 44px rgba(0,0,0,.4);}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
@@ -68,9 +69,9 @@ h1 .hl2{color:var(--mint)}
   text-decoration:none;display:inline-flex;align-items:center;gap:8px;transition:transform .15s ease}
 .btn:hover{transform:translateY(-2px)}
 .btn.alt{background:var(--card);color:var(--ink);border:1.5px solid var(--line)}
-.btn.mint{background:var(--mint);color:#06231b}
-.btn.coral{background:var(--coral);color:#fff}
-.btn.violet{background:var(--violet);color:#fff}
+.btn.mint{background:var(--mint);color:var(--on-mint)}
+.btn.coral{background:var(--coral);color:var(--on-accent)}
+.btn.violet{background:var(--violet);color:var(--on-accent)}
 .btn.small{padding:8px 16px;font-size:14px;min-height:40px}
 .hero-art{position:relative}
 .hero-art img{width:100%;height:auto;display:block;border-radius:26px;box-shadow:var(--shadow);border:1px solid var(--line)}
@@ -149,8 +150,8 @@ input[type=range]{width:100%;accent-color:var(--coral);height:44px;cursor:pointe
   padding:12px 15px 20px;font-size:17px;font-weight:600;overflow:hidden;transition:transform .15s ease}
 .attn-word:hover{transform:translateY(-2px)}
 .attn-word .fill{position:absolute;left:0;bottom:0;height:7px;background:var(--violet);width:0;transition:width .45s ease}
-.attn-word.focus{background:var(--violet);color:#fff;border-color:var(--violet)}
-.attn-word.focus .fill{background:#fff}
+.attn-word.focus{background:var(--violet);color:var(--on-accent);border-color:var(--violet)}
+.attn-word.focus .fill{background:var(--on-accent)}
 .attn-rank{display:grid;gap:8px;margin-top:6px}
 .rank-row{display:grid;grid-template-columns:110px 1fr 52px;gap:12px;align-items:center;font-size:15px}
 .rank-bar{height:13px;background:var(--card2);border:1px solid var(--line);border-radius:99px;overflow:hidden}
@@ -319,7 +320,7 @@ main > .verbar { margin-top: 16px; }
 </header>
 
 <main class="wrap">
-  <div class="verbar" id="verbar" role="group" aria-label="Version and data dates"><span class="vb-ver">v1.0</span><span class="vb-date">Rides last updated December 23, 2026</span><span class="vb-fresh">Next refresh: no fixed date</span></div>
+  <div class="verbar" id="verbar" role="group" aria-label="Version and data dates"><span class="vb-ver">v1.1</span><span class="vb-date">Rides last updated December 23, 2026</span><span class="vb-fresh">Next refresh: no fixed date</span></div>
   <section class="hero">
     <div class="hero-grid">
       <div>
@@ -627,7 +628,7 @@ main > .verbar { margin-top: 16px; }
       <a href="#embeddings">Embeddings</a><a href="#sandbox">Subagents</a><a href="#vending">Prompt machine</a>
       <a href="#captcha">Reverse CAPTCHA</a><a href="#spa">Spa</a><a href="#passport">Passport</a>
     </nav>
-  <p style="font-size:14px;margin-top:18px"><span id="ver">v1.0</span> · <a href="https://github.com/btaira/ai-agent-playground/commits/main/" target="_blank" rel="noopener">Version history</a></p>
+  <p style="font-size:14px;margin-top:18px"><span id="ver">v1.1</span> · <a href="https://github.com/btaira/ai-agent-playground/commits/main/" target="_blank" rel="noopener">Version history</a></p>
   </div>
 </footer>
 
@@ -800,7 +801,7 @@ function renderAttn(){
   for(var i=0;i<btns.length;i++){
     btns[i].classList.toggle("focus",i===attnFocus);
     btns[i].querySelector(".fill").style.width=(w[i]*100*2.6)+"%";
-    btns[i].style.opacity=i===attnFocus?1:(0.45+w[i]*1.6>1?1:0.45+w[i]*1.6);
+    btns[i].style.opacity=i===attnFocus?1:(0.65+w[i]*1.6>1?1:0.65+w[i]*1.6); /* floor .65 keeps faded words readable */
   }
   var ranked=words.map(function(word,i){return{word:word,p:w[i],i:i}})
     .filter(function(r){return r.i!==attnFocus})
