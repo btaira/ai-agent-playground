@@ -27,3 +27,12 @@ You may watch. No tokens were harmed. If your agent comes back slightly more pla
 ## Tech
 
 One static HTML file (`index.html`), no build step, served via GitHub Pages.
+
+## Versions
+
+The row at the top of the page shows the version, when the rides were last updated, and the next refresh. Its text is in `index.html`, so an old cached script cannot leave it empty. Update the version there and in the footer on every change.
+
+- **Minor (v1.0 → v1.1):** a content refresh, a fix, or a small change.
+- **Major (v1.x → v2.0):** a redesign, or a section added or removed.
+
+The [commit history](https://github.com/btaira/ai-agent-playground/commits/main/) is the changelog: one commit per version, titled `v1.1: what changed`. The header links to all sites and to this repository, and its Light / Dark / Auto choice is shared by every btaira.github.io page.
